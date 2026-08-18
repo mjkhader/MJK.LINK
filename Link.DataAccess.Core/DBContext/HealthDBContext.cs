@@ -376,12 +376,12 @@ namespace Link.DataAccess.DBContext
                 entity.ToTable("DoctorRestaurantDiscount");
 
                 entity.HasOne(x => x.Nutritionist)
-                    .WithMany()
+                    .WithMany(n => n.DoctorRestaurantDiscounts)
                     .HasForeignKey(x => x.NutritionistId)
                     .OnDelete(DeleteBehavior.Restrict);
 
                 entity.HasOne(x => x.Restaurant)
-                    .WithMany()
+                    .WithMany(r => r.DoctorRestaurantDiscounts)
                     .HasForeignKey(x => x.RestaurantId)
                     .OnDelete(DeleteBehavior.Restrict);
             });

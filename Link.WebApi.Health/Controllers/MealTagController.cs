@@ -1,4 +1,5 @@
 ﻿using Link.DataAccess.DBContext;
+using Link.DataAccess.Repository;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
 
@@ -8,17 +9,20 @@ namespace Link.WebApi.Health.Controllers
     [ApiController]
     public class MealTagController : ControllerBase
     {
-        private readonly HealthDbContext _context;
+        private readonly ITagRepository _tagRepository;
+        private readonly IMealTagRepository _mealTagRepository;
 
-        public MealTagController(HealthDbContext context)
+
+        public MealTagController(IMealTagRepository mealTagRepository, ITagRepository tagRepository)
         {
-            _context = context;
+            _mealTagRepository = mealTagRepository;
+            _tagRepository = tagRepository;
         }
 
         [HttpGet("GetMealTagById")]
-        public IActionResult GetMealTagById(int mealId, int tagId)
+        public async Task<IActionResult> GetMealTagById(int mealId, int tagId)
         {
-            var mealTag = _context.MealTags.Find(mealId, tagId);
+            var mealTag = await _mealTagRepository.GetById(x => x.MealId == mealId && x.TagId == tagId);
             if (mealTag == null)
             {
                 return NotFound();
@@ -27,10 +31,10 @@ namespace Link.WebApi.Health.Controllers
         }
 
         [HttpGet("GetAllTags")]
-        public IActionResult GetAllTag()
+        public async Task<IActionResult> GetAllTag()
         {
-            var mealTags = _context.Tags.ToList();
-            if (mealTags == null || mealTags.Count == 0)
+            var mealTags = await _tagRepository.GetAll();
+            if (mealTags == null)
             {
                 return NotFound();
             }

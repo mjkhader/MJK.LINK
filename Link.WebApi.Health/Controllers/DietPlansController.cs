@@ -1,4 +1,5 @@
 ﻿using Link.DataAccess.DBContext;
+using Link.DataAccess.Repository;
 using Link.DataAccess.UnitOfWork;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
@@ -9,20 +10,30 @@ namespace Link.WebApi.Health.Controllers
     [ApiController]
     public class DietPlansController : ControllerBase
     {
-        private readonly IUnitOfWork _unitOfWork;
-        private readonly HealthDbContext _context;
-
-        public DietPlansController(IUnitOfWork unitOfWork, HealthDbContext context)
+        private readonly IDietPlanRepository _dietPlanRepository;
+        
+        public DietPlansController(IDietPlanRepository dietPlanRepository)
         {
-            _unitOfWork = unitOfWork;
-            _context = context;
+            _dietPlanRepository = dietPlanRepository;
         }
 
-        [HttpGet]
-        public IEnumerable<DietPlan> GetDietPlans()
+        [HttpGet("GetAllDietPlans")]
+        public async Task<IActionResult> GetAllDietPlans()
         {
-            return _context.DietPlans.ToList();
+            var dietPlans = await _dietPlanRepository.GetAll();   
+
+            return Ok(dietPlans);
         }
 
+        [HttpGet("GetDietPlanById/{id}")]
+        public async Task<IActionResult> GetDietPlanById(int id)
+        {
+            var dietPlan = await _dietPlanRepository.GetById(x => x.Id == id);
+            if (dietPlan == null)
+            {
+                return NotFound();
+            }
+            return Ok(dietPlan);
+        }
     }
 }

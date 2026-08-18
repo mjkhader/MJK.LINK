@@ -1,4 +1,5 @@
 ﻿using Link.DataAccess.DBContext;
+using Link.DataAccess.Repository;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
 
@@ -8,16 +9,27 @@ namespace Link.WebApi.Health.Controllers
     [ApiController]
     public class PaymentsController : ControllerBase
     {
-        private readonly HealthDbContext _healthDbContext;
+        private readonly IPaymentRepository _paymentRepository;
 
-        public PaymentsController(HealthDbContext healthDbContext)
+        public PaymentsController(IPaymentRepository paymentRepository)
         {
-            _healthDbContext = healthDbContext;
+            _paymentRepository = paymentRepository;
         }
         [HttpGet("GetPayments")]
-        public IActionResult Get()
+        public async Task<IActionResult> GetAll()
         {
-            return Ok(_healthDbContext.Payments.ToList());
+            var payments = await _paymentRepository.GetAll();
+            return Ok(payments);
+        }
+        [HttpGet("GetPaymentById")]
+        public async Task<IActionResult> GetById(int id)
+        {
+            var payment = await _paymentRepository.GetById(x => x.Id == id);
+            if (payment == null)
+            {
+                return NotFound();
+            }
+            return Ok(payment);
         }
     }
 }

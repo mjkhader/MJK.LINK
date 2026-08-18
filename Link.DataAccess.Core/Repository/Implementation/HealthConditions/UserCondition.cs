@@ -8,10 +8,10 @@ using System.Threading.Tasks;
 
 namespace Link.DataAccess.Repository
 {
-    public class UserCondition : BaseRepository<UserCondition>, IUserCondition
+    public class UserConditionIM : BaseRepository<UserCondition>, IUserCondition
     {
         internal HealthDbContext _context;
-        public UserCondition(DBContext.HealthDbContext context) : base(context)
+        public UserConditionIM(HealthDbContext context) : base(context)
         {
             _context = context;
         }

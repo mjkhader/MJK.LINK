@@ -1,4 +1,5 @@
 ﻿using Link.DataAccess.DBContext;
+using Link.DataAccess.Repository;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
 
@@ -8,16 +9,27 @@ namespace Link.WebApi.Health.Controllers
     [ApiController]
     public class PatientNutritionistController : ControllerBase
     {
-        private readonly HealthDbContext _context;
-        public PatientNutritionistController(HealthDbContext context)
+        private readonly IPatientNutritionistRepository _patientNutritionistRepository;
+        public PatientNutritionistController(IPatientNutritionistRepository patientNutritionistRepository)
         {
-            _context = context;
+            _patientNutritionistRepository = patientNutritionistRepository;
         }
 
         [HttpGet("GetPatientNutritionists")]
-        public IEnumerable<PatientNutritionist> GetPatientNutritionists()
+        public async Task<IActionResult> GetPatientNutritionists()
         {
-            return _context.PatientNutritionists.ToList();
+            var nutritionists = await _patientNutritionistRepository.GetAll();
+            return Ok(nutritionists);
+        }
+        [HttpGet("GetPatientNutritionistById")]
+        public async Task<IActionResult> GetPatientNutritionistById(int id)
+        {
+            var nutritionist = await _patientNutritionistRepository.GetById(x => x.Id == id);
+            if (nutritionist == null)
+            {
+                return NotFound();
+            }
+            return Ok(nutritionist);
         }
     }
 }

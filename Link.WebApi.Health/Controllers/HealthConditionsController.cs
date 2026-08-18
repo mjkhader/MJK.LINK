@@ -1,4 +1,5 @@
 ﻿using Link.DataAccess.DBContext;
+using Link.DataAccess.Repository;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
 
@@ -8,22 +9,42 @@ namespace Link.WebApi.Health.Controllers
     [ApiController]
     public class HealthConditionsController : ControllerBase
     {
-        private readonly HealthDbContext _context;
-        public HealthConditionsController(HealthDbContext context)
+        private readonly IUserCondition _userCondition;
+        private readonly IConditionRepository _conditionRepository;
+        public HealthConditionsController(IUserCondition userCondition, IConditionRepository conditionRepository)
         {
-            _context = context;
-        }
-
-        [HttpGet("GetHealthConditions")]
-        public IEnumerable<Condition> GetHealthConditions()
-        {
-            return _context.Conditions.ToList();
+            _conditionRepository = conditionRepository;
+            _userCondition = userCondition;
         }
 
         [HttpGet("GetUserHealthConditions")]
-        public IEnumerable<UserCondition> GetUserHealthConditions()
+        public async Task<IActionResult> GetUserHealthConditions()
         {
-            return _context.UserConditions.ToList();
+            var UserConditions = await _userCondition.GetAll();
+            return Ok(UserConditions);
         }
+        [HttpGet("GetUserHealthConditionsByUserId/{userId}")]
+        public async Task<IActionResult> GetUserHealthConditionsByUserId(int userId)
+        {
+            var UserConditions = await _userCondition.GetById(x => x.UserId == userId);
+            return Ok(UserConditions);
+        }
+
+        [HttpGet("GetHealthConditions")]
+        public async Task<IActionResult> GetHealthConditions()
+        {
+            var HealthConditions = await _conditionRepository.GetAll();
+            return Ok(HealthConditions);
+        }
+
+        [HttpGet("GetHealthConditionsById/{id}")]
+        public async Task<IActionResult> GetHealthConditionsById(int id)
+        {
+            var HealthConditions = await _conditionRepository.GetById(x => x.ConditionId == id);
+            return Ok(HealthConditions);
+        }
+
+
+
     }
 }

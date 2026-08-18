@@ -1,4 +1,5 @@
 ﻿using Link.DataAccess.DBContext;
+using Link.DataAccess.Repository;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
 
@@ -8,43 +9,83 @@ namespace Link.WebApi.Health.Controllers
     [ApiController]
     public class SubscriptionsController : ControllerBase
     {
-        private readonly HealthDbContext _context;
-        public SubscriptionsController(HealthDbContext context)
+        private readonly ISubscriptionDayMealRepository _subscriptionDayMealRepository;
+        private readonly ISubscriptionDayRepository _subscriptionDayRepository;
+        private readonly ISubscriptionRepository _subscriptionRepository;
+        public SubscriptionsController(ISubscriptionDayMealRepository subscriptionDayMealRepository, 
+            ISubscriptionDayRepository subscriptionDayRepository, 
+            ISubscriptionRepository subscriptionRepository)
         {
-            _context = context;
+            _subscriptionDayMealRepository = subscriptionDayMealRepository;
+            _subscriptionDayRepository = subscriptionDayRepository;
+            _subscriptionRepository = subscriptionRepository;
         }
 
         [HttpGet("GetSubscriptions")]
-        public IActionResult Get()
+        public async Task<IActionResult> Get()
         {
-            var subscriptions = _context.Subscriptions.ToList();
-            if (subscriptions == null || !subscriptions.Any())
+            var subscriptions = await _subscriptionRepository.GetAll();
+            if (subscriptions == null)
             {
                 return NotFound();
             }
             return Ok(subscriptions);
         }
 
-        [HttpGet("GetSubscriptionDay")]
-        public IActionResult GetSubscriptionDay()
+        [HttpGet("GetSubscriptionsById")]
+        public async Task<IActionResult> GetSubscriptionById(int id)
         {
-            var subscriptions = _context.SubscriptionDays.ToList();
-            if (subscriptions == null || !subscriptions.Any())
+            var subscriptions = await _subscriptionRepository.GetById(x => x.Id == id);
+            if (subscriptions == null)
             {
                 return NotFound();
             }
             return Ok(subscriptions);
         }
-        [HttpGet("GetSubscriptionDayMeal")]
-        public IActionResult GetSubscriptionDayMeal()
+
+        [HttpGet("GetSubscriptionDays")]
+        public async Task<IActionResult> GetSubscriptionDays()
         {
-            var subscriptions = _context.SubscriptionDayMeals.ToList();
-            if (subscriptions == null || !subscriptions.Any())
+            var subscriptions = await _subscriptionDayRepository.GetAll();
+            if (subscriptions == null)
             {
                 return NotFound();
             }
             return Ok(subscriptions);
         }
+
+        [HttpGet("GetSubscriptionDaysById")]
+        public async Task<IActionResult> GetSubscriptionDayById(int id)
+        {
+            var subscriptions = await _subscriptionDayRepository.GetById(x => x.Id == id);
+            if (subscriptions == null)
+            {
+                return NotFound();
+            }
+            return Ok(subscriptions);
+        }
+        [HttpGet("GetSubscriptionDaysMeals")]
+        public async Task<IActionResult> GetSubscriptionDaysMeals()
+        {
+            var subscriptions = await _subscriptionDayMealRepository.GetAll();
+            if (subscriptions == null)
+            {
+                return NotFound();
+            }
+            return Ok(subscriptions);
+        }
+
+        [HttpGet("GetSubscriptionDaysMealsById")]
+        public async Task<IActionResult> GetSubscriptionDaysMealById(int id)
+        {
+            var subscriptions = await _subscriptionDayMealRepository.GetById(x => x.Id == id);
+            if (subscriptions == null)
+            {
+                return NotFound();
+            }
+            return Ok(subscriptions);
+        }
+
 
 
     }
