@@ -43,7 +43,7 @@ builder.Services.AddDbContext<HealthDbContext>(options =>
 builder.Services.AddIdentity<ApplicationUser, IdentityRole>()
     .AddEntityFrameworkStores<HealthDbContext>()
     .AddDefaultTokenProviders();
-
+///
 
 #endregion
 
