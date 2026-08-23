@@ -40,7 +40,7 @@ builder.Services.AddDbContext<HealthDbContext>(options =>
 });
 
 // to know we will work with identity
-builder.Services.AddIdentity<ApplicationUser, IdentityRole>()
+builder.Services.AddIdentity<ApplicationUser, ApplicationRole>()
     .AddEntityFrameworkStores<HealthDbContext>()
     .AddDefaultTokenProviders();
 

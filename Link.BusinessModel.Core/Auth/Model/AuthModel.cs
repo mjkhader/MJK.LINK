@@ -13,5 +13,10 @@ namespace Link.BusinessModel.Core.Auth.Model
         public List<string> Roles { get; set; }
         public string Token { get; set; }
         public DateTime ExpiresOn { get; set; }
+        // Profile ids (nullable depending on role)
+        public int? UserId { get; set; }
+        public int? NutritionistId { get; set; }
+        public int? RestaurantId { get; set; }
+        public int? DriverId { get; set; }
     }
 }

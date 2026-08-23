@@ -29,6 +29,7 @@ namespace Link.WebApi.Health.Controllers.AuthController
 
             return Ok(result);
         }
+        //login
         [HttpPost("token")]
         public async Task<IActionResult> GetTokenAsync([FromBody] TokenRequestModel model)
         {

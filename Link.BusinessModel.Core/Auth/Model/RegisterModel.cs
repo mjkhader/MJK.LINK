@@ -18,6 +18,14 @@ namespace Link.BusinessModel.Core.Auth.Model
         public string Email { get; set; }
         [Required, StringLength(256)]
         public string Password { get; set; }
+        // Role to assign (e.g. "User", "Nutritionist", "Restaurant", "Driver")
+        [StringLength(50)]
+        public string? Role { get; set; }
+
+        // Optional profile fields depending on role
+        public string? Phone { get; set; }
+        public string? RestaurantName { get; set; }
+        public string? VehicleType { get; set; }
 
     }
 }
